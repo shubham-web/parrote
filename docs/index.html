@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parrote — Speak naturally, type perfectly</title>
+    <meta name="description" content="A native macOS push-to-talk dictation app. Hold a key, speak, and your words are transcribed, cleaned up, and pasted — all locally on your Mac.">
+    <meta property="og:title" content="Parrote — Speak naturally, type perfectly">
+    <meta property="og:description" content="Native macOS push-to-talk dictation. Hold a key, speak, paste. 100% local, no cloud.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://parrote.shubhamp.dev">
+    <link rel="icon" href="https://raw.githubusercontent.com/shubham-web/parrote/main/Parrote/Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" type="image/png">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --fg: #1a1a1a;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --accent: #6366f1;
+            --accent-light: #eef2ff;
+            --card-bg: #ffffff;
+            --code-bg: #f3f4f6;
+            --gradient-start: #6366f1;
+            --gradient-end: #8b5cf6;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f0f0f;
+                --fg: #e5e5e5;
+                --muted: #9ca3af;
+                --border: #2a2a2a;
+                --accent: #818cf8;
+                --accent-light: #1e1b4b;
+                --card-bg: #1a1a1a;
+                --code-bg: #1f1f1f;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Nav */
+        nav {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--fg);
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .nav-brand img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.15s;
+        }
+
+        .nav-links a:hover { color: var(--fg); }
+
+        .nav-links .gh-link {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links .gh-link svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--muted);
+            transition: fill 0.15s;
+        }
+
+        .nav-links .gh-link:hover svg { fill: var(--fg); }
+
+        /* Hero */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .hero-icon {
+            width: 96px;
+            height: 96px;
+            border-radius: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+
+        .hero h1 {
+            font-size: 44px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--muted);
+            max-width: 500px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--fg);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .hero-meta {
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* Pipeline */
+        .pipeline {
+            padding: 48px 0;
+        }
+
+        .pipeline-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            background: var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .pipeline-step {
+            background: var(--card-bg);
+            padding: 24px 16px;
+            text-align: center;
+        }
+
+        .pipeline-step .step-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .pipeline-step .step-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .pipeline-step .step-desc {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Features */
+        .features {
+            padding: 48px 0;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .section-heading {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 32px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .feature-card {
+            padding: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.15s;
+        }
+
+        .feature-card:hover { border-color: var(--accent); }
+
+        .feature-card .feature-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* Installation */
+        .install {
+            padding: 48px 0;
+        }
+
+        .install-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .install-step {
+            display: flex;
+            gap: 16px;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .step-content h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .step-content p {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        code {
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .note {
+            background: var(--accent-light);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-top: 8px;
+            color: var(--fg);
+        }
+
+        .note strong { color: var(--accent); }
+
+        /* Tech */
+        .tech {
+            padding: 48px 0;
+        }
+
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tech-tag {
+            padding: 8px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .hero { padding: 48px 0 36px; }
+            .hero h1 { font-size: 32px; }
+            .hero p { font-size: 16px; }
+            .pipeline-steps { grid-template-columns: 1fr 1fr; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .section-heading { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="container">
+        <a href="/" class="nav-brand">
+            <img src="https://raw.githubusercontent.com/shubham-web/parrote/main/Parrote/Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Parrote">
+            Parrote
+        </a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#install">Install</a>
+            <a href="https://github.com/shubham-web/parrote" class="gh-link" title="GitHub">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container">
+        <img src="https://raw.githubusercontent.com/shubham-web/parrote/main/Parrote/Resources/Assets.xcassets/AppIcon.appiconset/icon_256.png" alt="Parrote" class="hero-icon">
+        <h1>Speak naturally,<br><span>type perfectly.</span></h1>
+        <p>Hold a key, speak, and your words are transcribed and pasted into any app. Optionally, a local LLM polishes the text. 100% local, no cloud.</p>
+        <div class="hero-actions">
+            <a href="https://github.com/shubham-web/parrote/releases/latest" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Download for macOS
+            </a>
+            <a href="https://github.com/shubham-web/parrote" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                View Source
+            </a>
+        </div>
+        <p class="hero-meta">macOS 14.0+ &middot; Free &amp; open source &middot; MIT License</p>
+    </div>
+</section>
+
+<section class="pipeline">
+    <div class="container">
+        <div class="pipeline-steps">
+            <div class="pipeline-step">
+                <div class="step-icon">🎤</div>
+                <div class="step-title">Hold &amp; Speak</div>
+                <div class="step-desc">Press your hotkey and talk naturally</div>
+            </div>
+            <div class="pipeline-step">
+                <div class="step-icon">🧠</div>
+                <div class="step-title">Transcribe</div>
+                <div class="step-desc">WhisperKit converts speech to text on-device</div>
+            </div>
+            <div class="pipeline-step">
+                <div class="step-icon">✨</div>
+                <div class="step-title">Clean Up (Optional)</div>
+                <div class="step-desc">Ollama improves grammar &amp; punctuation if installed</div>
+            </div>
+            <div class="pipeline-step">
+                <div class="step-icon">📋</div>
+                <div class="step-title">Paste</div>
+                <div class="step-desc">Result is pasted into your active app</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <div class="container">
+        <div class="section-title">Features</div>
+        <h2 class="section-heading">Everything you need, nothing you don't.</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>100% Local</h3>
+                <p>All processing happens on your Mac. No cloud services, no subscriptions, no data leaves your machine.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⌨️</div>
+                <h3>Customizable Hotkey</h3>
+                <p>Right Option, Caps Lock, Fn, or any key. Hold to record, or press-to-toggle for Caps Lock.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Dictation History</h3>
+                <p>Searchable history with copy, re-process, download audio, and delete. Never lose a dictation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎙️</div>
+                <h3>Mic Selection</h3>
+                <p>Pick any input device directly from the menu bar. Auto-detect or choose a specific microphone.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>Optional LLM Cleanup</h3>
+                <p>Ollama can improve your transcriptions — fixing grammar, punctuation, and formatting. Totally optional; works fine without it.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Works Everywhere</h3>
+                <p>Pastes into any app — your editor, browser, Slack, email. Anywhere you can type.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="install" id="install">
+    <div class="container">
+        <div class="section-title">Get Started</div>
+        <h2 class="section-heading">Up and running in 5 minutes.</h2>
+        <div class="install-steps">
+            <div class="install-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Download Parrote</h3>
+                    <p>Grab the latest release, unzip, and drag <code>Parrote.app</code> to your Applications folder.</p>
+                    <a href="https://github.com/shubham-web/parrote/releases/latest" class="btn btn-primary" style="margin-top: 4px; display: inline-flex;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Download Latest Release
+                    </a>
+                </div>
+            </div>
+            <div class="install-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Open the App (Important!)</h3>
+                    <p>Parrote is not notarized by Apple, so macOS will block it on first launch. You need to do <strong>one</strong> of these:</p>
+                    <div class="note">
+                        <strong>Option A:</strong> Right-click <code>Parrote.app</code> → select <strong>Open</strong> → click <strong>Open</strong> in the dialog.<br><br>
+                        <strong>Option B:</strong> Run this in Terminal:
+                    </div>
+                    <pre><code>xattr -cr /Applications/Parrote.app</code></pre>
+                    <p>You only need to do this once. After that, it opens normally.</p>
+                </div>
+            </div>
+            <div class="install-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Grant Permissions &amp; Go</h3>
+                    <p>The onboarding flow will guide you through granting <strong>Accessibility</strong> (for hotkey detection) and <strong>Microphone</strong> (for recording) permissions. Then you're all set — hold Right Option and speak!</p>
+                </div>
+            </div>
+            <div class="install-step">
+                <div class="step-number">✦</div>
+                <div class="step-content">
+                    <h3>Optional: Install Ollama for smarter output</h3>
+                    <p>Parrote works out of the box with raw Whisper transcriptions. But if you want cleaner results — better grammar, punctuation, and formatting — install <a href="https://ollama.com" style="color: var(--accent);">Ollama</a> and pull a model. Parrote will automatically use it to improve transcriptions.</p>
+                    <pre><code>ollama serve
+ollama pull gemma3:12b</code></pre>
+                    <p style="margin-top: 8px; font-size: 13px; color: var(--muted);">You can toggle this on/off in Settings → LLM → "Skip text processing".</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="tech">
+    <div class="container">
+        <div class="section-title">Built With</div>
+        <h2 class="section-heading">Open source, top to bottom.</h2>
+        <div class="tech-grid">
+            <span class="tech-tag">SwiftUI</span>
+            <span class="tech-tag">AppKit</span>
+            <span class="tech-tag">CGEventTap</span>
+            <span class="tech-tag">AVAudioEngine</span>
+            <span class="tech-tag">WhisperKit</span>
+            <span class="tech-tag">Ollama</span>
+            <span class="tech-tag">CoreAudio</span>
+            <span class="tech-tag">XcodeGen</span>
+        </div>
+        <p style="margin-top: 16px; font-size: 14px; color: var(--muted);">
+            Contributions welcome! <a href="https://github.com/shubham-web/parrote" style="color: var(--accent);">View the source on GitHub &rarr;</a>
+        </p>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p>
+            Made by <a href="https://shubhamp.dev">Shubham</a> &middot;
+            <a href="https://github.com/shubham-web/parrote">GitHub</a> &middot;
+            MIT License
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>
