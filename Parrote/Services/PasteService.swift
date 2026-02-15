@@ -5,8 +5,18 @@ import CoreGraphics
 final class PasteService {
 
     /// Paste the given text into whatever app has focus.
-    func paste(text: String) async throws {
+    /// - Parameters:
+    ///   - text: The text to paste.
+    ///   - copyOnly: If true, sets clipboard but skips Cmd+V simulation and clipboard restore.
+    func paste(text: String, copyOnly: Bool = false) async throws {
         let pasteboard = NSPasteboard.general
+
+        if copyOnly {
+            // Just set clipboard, don't simulate paste or restore
+            pasteboard.clearContents()
+            pasteboard.setString(text, forType: .string)
+            return
+        }
 
         // 1. Save current clipboard contents (all types)
         let savedItems = savePasteboard(pasteboard)

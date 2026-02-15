@@ -76,9 +76,11 @@ struct DictateStepView: View {
                     }
 
                     Button("Continue") {
-                        checkOllama()
-                        if ollamaWarning == nil {
-                            showDemo = true
+                        Task {
+                            await checkOllamaAsync()
+                            if ollamaWarning == nil {
+                                showDemo = true
+                            }
                         }
                     }
                     .buttonStyle(.borderedProminent)
@@ -156,6 +158,14 @@ struct DictateStepView: View {
                             .buttonStyle(.borderedProminent)
                             .controlSize(.large)
                             .padding(.top, 12)
+                        } else if appState.phase == .idle {
+                            Button("Skip this step") {
+                                onComplete()
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 8)
                         }
                     }
                 }
@@ -179,14 +189,19 @@ struct DictateStepView: View {
 
     private func checkOllama() {
         Task {
-            do {
-                try await orchestrator.textProcessingService.healthCheck()
-                ollamaWarning = nil
-            } catch let error as ParroteError {
-                ollamaWarning = error.errorDescription
-            } catch {
-                ollamaWarning = "Ollama is not running. Run `ollama serve` and `ollama pull gemma3:12b` in Terminal."
-            }
+            await checkOllamaAsync()
+        }
+    }
+
+    @MainActor
+    private func checkOllamaAsync() async {
+        do {
+            try await orchestrator.textProcessingService.healthCheck()
+            ollamaWarning = nil
+        } catch let error as ParroteError {
+            ollamaWarning = error.errorDescription
+        } catch {
+            ollamaWarning = "Ollama is not running. Run `ollama serve` and `ollama pull gemma3:12b` in Terminal."
         }
     }
 }

@@ -32,7 +32,9 @@ struct HotkeyRecorderView: View {
                     .animation(.easeInOut(duration: 0.2), value: isRecording)
 
                 if keyCode != 0 && !isRecording {
-                    Text("This key will be held to record dictation")
+                    Text(keyCode == kVK_CapsLock
+                         ? "This key will be toggled to start/stop recording"
+                         : "This key will be held to record dictation")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }

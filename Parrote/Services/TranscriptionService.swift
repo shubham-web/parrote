@@ -46,14 +46,19 @@ final class TranscriptionService: ObservableObject {
     }
 
     /// Transcribe a WAV audio file to text.
-    func transcribe(audioURL: URL) async throws -> String {
+    /// - Parameters:
+    ///   - audioURL: Path to the audio file.
+    ///   - language: Language code (e.g. "en", "es"). Pass "auto" or nil for auto-detection.
+    func transcribe(audioURL: URL, language: String? = nil) async throws -> String {
         guard let whisperKit else {
             throw ParroteError.transcriptionFailed("WhisperKit model not loaded")
         }
 
+        let resolvedLanguage: String? = (language == nil || language == "auto") ? nil : language
+
         let options = DecodingOptions(
             task: .transcribe,
-            language: "en"
+            language: resolvedLanguage
         )
 
         let results: [TranscriptionResult] = try await whisperKit.transcribe(

@@ -28,7 +28,7 @@
 
 1. **Hold your trigger key** (default: Right Option) and speak
 2. **WhisperKit** transcribes your speech on-device
-3. **Ollama** *(optional)* improves the text — fixing grammar, punctuation, and formatting
+3. **Ollama** *(optional)* improves the text based on the active dictation mode (Normal, Message, Email, or Instructions)
 4. The result is **pasted** into whatever app you're using
 
 Everything runs locally. No cloud services, no subscriptions, no data leaves your Mac.
@@ -40,12 +40,20 @@ Everything runs locally. No cloud services, no subscriptions, no data leaves you
 - **Push-to-talk** — hold a key to record, release to transcribe
 - **100% local** — WhisperKit for STT, Ollama for text cleanup, nothing leaves your machine
 - **Works everywhere** — result is pasted into any app via clipboard
+- **Dictation modes** — Normal, Message, Email, and Instructions/Prompt — each tailored for different writing contexts
+- **Auto-detect mode** — automatically picks the right mode based on the active app (e.g. Slack -> Message, Mail -> Email)
+- **Voice prefix switching** — say "email:" or "message:" at the start of your dictation to override the mode on the fly
 - **Menu bar app** — lives in your menu bar, out of the way
 - **Customizable hotkey** — Right Option, Caps Lock, Fn, or any key you prefer
+- **Inline mode picker** — switch modes directly from the recording nudge panel
+- **Copy-only mode** — option to copy to clipboard without auto-pasting
+- **Language selection** — choose your transcription language in settings
 - **Dictation history** — searchable history with copy, re-process, and audio playback
 - **Microphone selection** — pick any input device from the menu bar
 - **Optional LLM cleanup** — Ollama improves transcriptions; works without it too
-- **Recording indicator** — floating panel shows recording state with cancel/confirm controls
+- **Recording indicator** — floating panel shows recording state with waveform visualization
+- **Tabbed settings** — organized settings across General, LLM, Modes, and About tabs
+- **Auto-update checking** — checks GitHub for new releases so you never miss an update
 
 ## Requirements
 
@@ -98,7 +106,9 @@ You can toggle this on/off in **Settings > LLM > "Skip text processing"**.
 
 - Look for the **waveform icon** in the menu bar
 - Open **Parrote Home** from the menu bar for settings, stats, and history
-- Configure your trigger key, LLM model, and system prompt in settings
+- Parrote auto-detects the best dictation mode for the active app, or you can pick one from the nudge panel while recording
+- Say "email:" or "message:" at the start to override the mode with your voice
+- Configure your trigger key, language, LLM model, and modes in settings
 - Select your preferred microphone from the menu bar
 
 ## Building from Source

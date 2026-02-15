@@ -25,6 +25,8 @@ targets:
     info:
       path: Parrote/Info.plist
       properties:
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
         LSUIElement: true
         NSMicrophoneUsageDescription: "Parrote needs your microphone to hear your dictation and convert speech to text."
         CFBundleIconFile: ""

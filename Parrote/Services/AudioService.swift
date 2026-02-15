@@ -234,12 +234,26 @@ final class AudioService {
         }
 
         let rms = sqrt(sum / Float(max(frames, 1)))
-        // Normalize to ~0-1 range (typical speech RMS is 0.01-0.3)
-        return min(rms * 5, 1.0)
+
+        // Use logarithmic scaling for better sensitivity to quiet/slow speech.
+        // dB range: -60 dB (silence) to 0 dB (max), mapped to 0–1.
+        let noiseFloor: Float = -50
+        let db = 20 * log10(max(rms, 1e-6))
+        let normalized = max((db - noiseFloor) / -noiseFloor, 0)
+
+        // Apply power curve to boost quiet levels
+        return min(pow(normalized, 0.6), 1.0)
     }
 
+    /// Smoothing decay factor — bars fall off gradually instead of dropping instantly.
+    private let decayRate: Float = 0.4
+
     private func appendLevel(_ level: Float) {
-        levels.append(level)
+        // Apply decay: new level is at least `decayRate * previous`, so bars fade out smoothly.
+        let previous = levels.last ?? 0
+        let smoothed = max(level, previous * decayRate)
+
+        levels.append(smoothed)
         if levels.count > maxLevelSamples {
             levels.removeFirst(levels.count - maxLevelSamples)
         }

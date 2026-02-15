@@ -8,6 +8,7 @@ struct HistoryRowView: View {
     let onUpdate: () -> Void
 
     @State private var isRetrying = false
+    @State private var showDeleteConfirmation = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -26,6 +27,7 @@ struct HistoryRowView: View {
 
                 Spacer()
 
+                textTypeBadge
                 statusBadge
             }
 
@@ -46,6 +48,7 @@ struct HistoryRowView: View {
                         .font(.system(size: 11))
                 }
                 .buttonStyle(.plain)
+                .onHover { inside in if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() } }
 
                 Button {
                     downloadAudio()
@@ -54,6 +57,7 @@ struct HistoryRowView: View {
                         .font(.system(size: 11))
                 }
                 .buttonStyle(.plain)
+                .onHover { inside in if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() } }
 
                 if record.status.isFailure {
                     Button {
@@ -63,19 +67,31 @@ struct HistoryRowView: View {
                             .font(.system(size: 11))
                     }
                     .buttonStyle(.plain)
+                .onHover { inside in if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() } }
                     .disabled(isRetrying)
                 }
 
                 Spacer()
 
                 Button(role: .destructive) {
-                    HistoryService.shared.deleteRecord(id: record.id)
-                    onUpdate()
+                    showDeleteConfirmation = true
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 11))
                 }
                 .buttonStyle(.plain)
+                .onHover { inside in if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() } }
+                .confirmationDialog(
+                    "Delete this dictation?",
+                    isPresented: $showDeleteConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button("Delete", role: .destructive) {
+                        HistoryService.shared.deleteRecord(id: record.id)
+                        onUpdate()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                }
             }
             .foregroundStyle(.secondary)
         }
@@ -98,6 +114,21 @@ struct HistoryRowView: View {
             return "\(seconds)s"
         } else {
             return "\(seconds / 60)m \(seconds % 60)s"
+        }
+    }
+
+    @ViewBuilder
+    private var textTypeBadge: some View {
+        if record.status == .completed {
+            let isProcessed = record.processedText != nil && record.processedText != record.rawTranscription
+            Text(isProcessed ? "Processed" : "Raw")
+                .font(.system(size: 9, weight: .medium))
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(
+                    Capsule().fill(isProcessed ? Color.blue.opacity(0.15) : Color.secondary.opacity(0.15))
+                )
+                .foregroundStyle(isProcessed ? .blue : .secondary)
         }
     }
 

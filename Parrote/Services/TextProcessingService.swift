@@ -48,7 +48,7 @@ final class TextProcessingService {
         UserDefaults.standard.string(forKey: "ollamaModel") ?? "gemma3:12b"
     }
 
-    private var systemPrompt: String {
+    private var storedSystemPrompt: String {
         UserDefaults.standard.string(forKey: "systemPrompt") ?? Self.defaultSystemPrompt
     }
 
@@ -82,8 +82,13 @@ final class TextProcessingService {
 
     /// Process raw transcription text through Ollama.
     /// Returns the cleaned text, or the raw text if skip is enabled.
-    func process(rawText: String) async throws -> String {
+    /// - Parameters:
+    ///   - rawText: The raw transcription to process.
+    ///   - systemPrompt: Optional override system prompt (e.g. from a dictation mode). Falls back to stored/default prompt.
+    func process(rawText: String, systemPrompt: String? = nil) async throws -> String {
         if skipProcessing { return rawText }
+
+        let effectivePrompt = systemPrompt ?? storedSystemPrompt
 
         let url = URL(string: "\(ollamaURL)/api/chat")!
         var request = URLRequest(url: url)
@@ -94,7 +99,7 @@ final class TextProcessingService {
         let payload: [String: Any] = [
             "model": modelID,
             "messages": [
-                ["role": "system", "content": systemPrompt],
+                ["role": "system", "content": effectivePrompt],
                 ["role": "user", "content": "[transcription]: \(rawText)"]
             ],
             "stream": false

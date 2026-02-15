@@ -9,6 +9,10 @@ struct MicTestStepView: View {
     @State private var audioLevels: [Float] = []
     @State private var audioEngine: AVAudioEngine?
 
+    private var currentMicName: String {
+        AVCaptureDevice.default(for: .audio)?.localizedName ?? "built-in mic"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -31,7 +35,7 @@ struct MicTestStepView: View {
                 .font(.system(size: 28, weight: .bold))
                 .padding(.horizontal, 40)
 
-            Text("Your computer's built-in mic will ensure optimal transcription.")
+            Text("Your \(currentMicName) will ensure optimal transcription.")
                 .font(.system(size: 14))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 40)

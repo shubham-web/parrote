@@ -15,8 +15,9 @@ struct HistoryView: View {
     }
 
     private var filteredRecords: [DictationRecord] {
-        if searchText.isEmpty { return records }
-        return records.filter { record in
+        let sorted = records.sorted { $0.date > $1.date }
+        if searchText.isEmpty { return sorted }
+        return sorted.filter { record in
             let text = record.processedText ?? record.rawTranscription ?? ""
             return text.localizedCaseInsensitiveContains(searchText)
         }
@@ -38,6 +39,7 @@ struct HistoryView: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
+                    .onHover { inside in if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() } }
                 }
             }
             .padding(10)

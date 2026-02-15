@@ -14,13 +14,24 @@ final class Orchestrator: ObservableObject {
     let pasteService = PasteService()
     let historyService = HistoryService.shared
     let permissionsManager = PermissionsManager()
+    let modeService = ModeService.shared
 
     private var nudgePanelController: NudgePanelController?
     private var currentRecordID: UUID?
     private var pipelineTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
 
+    /// Bundle ID of the frontmost app when recording started.
+    private var capturedBundleId: String?
+
     private let minimumRecordingDuration: TimeInterval = 0.5
+
+    @AppStorage("selectedLanguage") private var selectedLanguage: String = "en"
+    @AppStorage("pasteMode") private var pasteModeRaw: String = PasteMode.autoPaste.rawValue
+
+    private var pasteMode: PasteMode {
+        PasteMode(rawValue: pasteModeRaw) ?? .autoPaste
+    }
 
     private lazy var startSound: NSSound? = {
         guard let url = Bundle.main.url(forResource: "start", withExtension: "wav") else { return nil }
@@ -41,9 +52,13 @@ final class Orchestrator: ObservableObject {
         }
 
         // Wire hotkey events
+        // Capture frontmost app synchronously in the callback (runs on main run loop)
+        // before async dispatch, so we get the correct app even on the first dictation
+        // after switching apps.
         hotkeyService.onKeyDown = { [weak self] in
+            let bundleId = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
             Task { @MainActor in
-                self?.onKeyDown()
+                self?.onKeyDown(frontmostBundleId: bundleId)
             }
         }
         hotkeyService.onKeyUp = { [weak self] in
@@ -88,9 +103,28 @@ final class Orchestrator: ObservableObject {
 
     // MARK: - Pipeline
 
-    private func onKeyDown() {
+    private func onKeyDown(frontmostBundleId: String?) {
         // Guard: only start if idle
         guard appState.phase == .idle else { return }
+
+        // If Whisper model isn't loaded yet, show a brief warning nudge
+        guard appState.isWhisperModelLoaded else {
+            appState.phase = .error("Model loading — please wait")
+            nudgePanelController?.show()
+            Task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                appState.phase = .idle
+                nudgePanelController?.dismiss()
+            }
+            return
+        }
+
+        // Use the pre-captured bundle ID (captured synchronously in the hotkey callback)
+        capturedBundleId = frontmostBundleId
+
+        // Resolve the expected mode early so the nudge can display it
+        let earlyMode = modeService.resolveMode(forBundleId: frontmostBundleId)
+        appState.currentModeName = earlyMode.name
 
         appState.phase = .recording
         startSound?.play()
@@ -117,10 +151,14 @@ final class Orchestrator: ObservableObject {
 
         // Check minimum duration
         if let duration = audioService.recordingDuration(), duration < minimumRecordingDuration {
-            // Too short — discard silently
+            // Too short — show error feedback
             try? FileManager.default.removeItem(at: audioURL)
-            appState.phase = .idle
-            nudgePanelController?.dismiss()
+            appState.phase = .error("Recording too short")
+            Task {
+                try? await Task.sleep(nanoseconds: 1_500_000_000) // 1.5s
+                appState.phase = .idle
+                nudgePanelController?.dismiss()
+            }
             return
         }
 
@@ -172,8 +210,8 @@ final class Orchestrator: ObservableObject {
             audioFileName = try historyService.moveAudioToPermanentStorage(tempURL: tempAudioURL)
         } catch {
             print("[Orchestrator] Failed to save audio: \(error)")
-            appState.phase = .idle
-            nudgePanelController?.dismiss()
+            appState.phase = .error("Failed to save audio")
+            showErrorAndDismiss()
             return
         }
 
@@ -189,22 +227,44 @@ final class Orchestrator: ObservableObject {
         let permanentAudioURL = historyService.audioURL(for: record)
         let rawText: String
         do {
-            rawText = try await transcriptionService.transcribe(audioURL: permanentAudioURL)
+            let language = selectedLanguage
+            rawText = try await transcriptionService.transcribe(audioURL: permanentAudioURL, language: language)
             record.rawTranscription = rawText
             record.status = .processing
             historyService.save(record: record)
         } catch {
             record.status = .failedTranscription(error: error.localizedDescription)
             historyService.save(record: record)
-            appState.statusMessage = "Transcription failed"
+            appState.phase = .error("Transcription failed")
             showErrorAndDismiss()
             return
+        }
+
+        // Resolve dictation mode:
+        // 1. Voice prefix in transcription always wins
+        // 2. Otherwise use whatever mode the user selected in the nudge picker
+        //    (which was pre-set from app mapping / manual override in onKeyDown)
+        var textToProcess = rawText
+        let resolvedMode: DictationMode
+
+        if let prefixResult = modeService.detectVoicePrefix(in: rawText),
+           let mode = modeService.mode(named: prefixResult.modeName) {
+            resolvedMode = mode
+            textToProcess = prefixResult.strippedText
+            appState.currentModeName = resolvedMode.name
+        } else if let userPickedMode = modeService.mode(named: appState.currentModeName) {
+            resolvedMode = userPickedMode
+        } else {
+            resolvedMode = .normal
         }
 
         // Process text
         let processedText: String
         do {
-            processedText = try await textProcessingService.process(rawText: rawText)
+            processedText = try await textProcessingService.process(
+                rawText: textToProcess,
+                systemPrompt: resolvedMode.systemPrompt
+            )
             record.processedText = processedText
         } catch {
             // Fallback: paste raw transcription
@@ -214,10 +274,11 @@ final class Orchestrator: ObservableObject {
             appState.statusMessage = "Processing failed — pasting raw text"
 
             // Paste raw text as fallback
-            appState.lastResultText = rawText
+            appState.lastResultText = textToProcess
             appState.phase = .pasting
+            let isCopyOnly = pasteMode == .copyOnly
             do {
-                try await pasteService.paste(text: rawText)
+                try await pasteService.paste(text: textToProcess, copyOnly: isCopyOnly)
             } catch {
                 print("[Orchestrator] Paste failed: \(error)")
             }
@@ -228,8 +289,9 @@ final class Orchestrator: ObservableObject {
         // Paste processed text
         appState.lastResultText = processedText
         appState.phase = .pasting
+        let isCopyOnly = pasteMode == .copyOnly
         do {
-            try await pasteService.paste(text: processedText)
+            try await pasteService.paste(text: processedText, copyOnly: isCopyOnly)
         } catch {
             print("[Orchestrator] Paste failed: \(error)")
         }
@@ -294,7 +356,7 @@ final class Orchestrator: ObservableObject {
         Task { @MainActor in
             completeSound?.play()
             appState.phase = .pasting // shows "Done" checkmark
-            try? await Task.sleep(nanoseconds: 800_000_000) // 0.8s
+            try? await Task.sleep(nanoseconds: 1_500_000_000) // 1.5s
             appState.phase = .idle
             appState.statusMessage = nil
             nudgePanelController?.dismiss()

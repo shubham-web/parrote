@@ -6,7 +6,7 @@ final class NudgePanel: NSPanel {
 
     init() {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 340, height: 56),
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 44),
             styleMask: [.nonactivatingPanel, .fullSizeContentView, .borderless],
             backing: .buffered,
             defer: true
@@ -24,12 +24,17 @@ final class NudgePanel: NSPanel {
         hidesOnDeactivate = false
     }
 
-    override var canBecomeKey: Bool { false }
+    // Allow becoming key so interactive controls (Menu, Button) work,
+    // while .nonactivatingPanel keeps us from stealing app activation.
+    override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    /// Position the panel centered horizontally, just above the dock.
+    /// Position the panel centered horizontally, just above the dock on the screen containing the mouse cursor.
     func positionAboveDock() {
-        guard let screen = NSScreen.main else { return }
+        let mouseLocation = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first(where: { NSMouseInRect(mouseLocation, $0.frame, false) })
+            ?? NSScreen.main
+        guard let screen else { return }
         let visibleFrame = screen.visibleFrame
         let panelSize = frame.size
 
