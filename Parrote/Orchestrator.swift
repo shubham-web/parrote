@@ -22,6 +22,16 @@ final class Orchestrator: ObservableObject {
 
     private let minimumRecordingDuration: TimeInterval = 0.5
 
+    private lazy var startSound: NSSound? = {
+        guard let url = Bundle.main.url(forResource: "start", withExtension: "wav") else { return nil }
+        return NSSound(contentsOf: url, byReference: true)
+    }()
+
+    private lazy var completeSound: NSSound? = {
+        guard let url = Bundle.main.url(forResource: "complete", withExtension: "wav") else { return nil }
+        return NSSound(contentsOf: url, byReference: true)
+    }()
+
     func setup() {
         nudgePanelController = NudgePanelController(appState: appState, orchestrator: self)
 
@@ -83,6 +93,7 @@ final class Orchestrator: ObservableObject {
         guard appState.phase == .idle else { return }
 
         appState.phase = .recording
+        startSound?.play()
         nudgePanelController?.show()
 
         do {
@@ -281,6 +292,7 @@ final class Orchestrator: ObservableObject {
 
     private func showDoneAndDismiss() {
         Task { @MainActor in
+            completeSound?.play()
             appState.phase = .pasting // shows "Done" checkmark
             try? await Task.sleep(nanoseconds: 800_000_000) // 0.8s
             appState.phase = .idle

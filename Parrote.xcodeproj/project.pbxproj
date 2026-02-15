@@ -17,6 +17,7 @@
 		35CDACA0832AE86356631635 /* PermissionsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6DD9415F5A1D35CFFA95BA /* PermissionsManager.swift */; };
 		3E961D86F00A2ACF41B2EAA4 /* ParroteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5886CD667EB48E2DCC514E6 /* ParroteApp.swift */; };
 		3FF27D715524A97358F6A320 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31E2E5706CE8EA708A2E7AE /* AppState.swift */; };
+		4468687BE66259C8ECB68313 /* start.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7CEFC7D9151AE725F3D0931 /* start.wav */; };
 		4866B8FB5C2D95D7EB59AB87 /* TextProcessingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578C18469748757E883AB829 /* TextProcessingService.swift */; };
 		49F5BA7E2ACE0521F1DEB898 /* NudgePanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59CB4A02827A2EF1E322D254 /* NudgePanelController.swift */; };
 		5BFA1C3F2FAE3D5C598965D7 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 94F3B534F3ED2D29F382A21D /* WhisperKit */; };
@@ -28,6 +29,7 @@
 		9EC5198A35959DE10242FD56 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0ACC3B6CC8221EEA8E19A373 /* Assets.xcassets */; };
 		A6606BC7CEFFCDC10F984D25 /* HotkeyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D23ED1CF6E65D0058AD148 /* HotkeyService.swift */; };
 		B04B1852580A374B5463B757 /* HistoryRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BFA00B28628AA3BD4FF05CF /* HistoryRowView.swift */; };
+		B41D8BE0C63AE0849C8834E8 /* complete.wav in Resources */ = {isa = PBXBuildFile; fileRef = B84EB95F71B0A1C00BD0E09D /* complete.wav */; };
 		C0FAEC990FC02252C309CCA3 /* HotkeyRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C24DD0BDECCFFDB1757735 /* HotkeyRecorderView.swift */; };
 		C46255A47B101A2C8CFDADA7 /* DictationRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98CABA786A47E8A7CCA61F36 /* DictationRecord.swift */; };
 		CB206A9EC18EB9579B576552 /* CompletionStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1202C7AF9170D02F683BF5DC /* CompletionStepView.swift */; };
@@ -56,10 +58,12 @@
 		98CABA786A47E8A7CCA61F36 /* DictationRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationRecord.swift; sourceTree = "<group>"; };
 		A3C24DD0BDECCFFDB1757735 /* HotkeyRecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyRecorderView.swift; sourceTree = "<group>"; };
 		A79F6FC85A82EFAE07842896 /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
+		A7CEFC7D9151AE725F3D0931 /* start.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = start.wav; sourceTree = "<group>"; };
 		B31E2E5706CE8EA708A2E7AE /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		B621B7601CEE6E0753A2170C /* NudgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeView.swift; sourceTree = "<group>"; };
 		B723DFF9703961566867B54E /* SetupStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupStepView.swift; sourceTree = "<group>"; };
 		B8129F5510A61A8A05288447 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B84EB95F71B0A1C00BD0E09D /* complete.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = complete.wav; sourceTree = "<group>"; };
 		C190DBCCB57553A2D91061ED /* Parrote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Parrote.entitlements; sourceTree = "<group>"; };
 		C4F8BB29BDFC44F35332C4DC /* ParroteError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParroteError.swift; sourceTree = "<group>"; };
 		C5886CD667EB48E2DCC514E6 /* ParroteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParroteApp.swift; sourceTree = "<group>"; };
@@ -115,6 +119,15 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		3BF60F6EC5783C3234FE94B6 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				B84EB95F71B0A1C00BD0E09D /* complete.wav */,
+				A7CEFC7D9151AE725F3D0931 /* start.wav */,
+			);
+			path = Sounds;
+			sourceTree = "<group>";
+		};
 		4D90BFD23961758C890F8390 /* Parrote */ = {
 			isa = PBXGroup;
 			children = (
@@ -126,6 +139,7 @@
 				289DC93CAA6581E3529C8F53 /* Models */,
 				D790662F17EBA225D3FEBED1 /* Resources */,
 				2CC773B1B039CE719B00ED05 /* Services */,
+				3BF60F6EC5783C3234FE94B6 /* Sounds */,
 				65288296BC84F6851B762A15 /* UI */,
 				D9415BD6F93B4281DD641B88 /* Utilities */,
 			);
@@ -240,6 +254,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				9EC5198A35959DE10242FD56 /* Assets.xcassets in Resources */,
+				B41D8BE0C63AE0849C8834E8 /* complete.wav in Resources */,
+				4468687BE66259C8ECB68313 /* start.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

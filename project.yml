@@ -21,6 +21,7 @@ targets:
           - Resources/Assets.xcassets/AppIcon.appiconset/parrote.png
     resources:
       - path: Parrote/Resources/Assets.xcassets
+      - path: Parrote/Sounds
     info:
       path: Parrote/Info.plist
       properties:
